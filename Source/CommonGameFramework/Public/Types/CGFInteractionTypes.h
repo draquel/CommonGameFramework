@@ -59,8 +59,11 @@ struct COMMONGAMEFRAMEWORK_API FInteractionContext
 // Delegates — Interaction
 // ---------------------------------------------------------------------------
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnInteractableFound, AActor*, InteractableActor);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnInteractableLost, AActor*, InteractableActor);
+// The target of an interactor is an interaction point: one interactable component of an actor that may carry several
+// (InteractionPlugin's UInteractableComponent, which this module cannot name; a receiver that needs it casts). The lost
+// event carries null when the point was destroyed while it was the target.
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnInteractableFound, UActorComponent*, InteractionPoint);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnInteractableLost, UActorComponent*, InteractionPoint);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnInteractionStarted, const FInteractionContext&, Context);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnInteractionCompleted, const FInteractionContext&, Context, EInteractionResult, Result);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnInteractionFailed, const FInteractionContext&, Context, EInteractionResult, Result);
