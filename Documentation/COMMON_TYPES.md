@@ -710,8 +710,11 @@ DECLARE_DYNAMIC_DELEGATE_TwoParams(FOnStorageComplete, const FString&, OwnerId, 
 DECLARE_DYNAMIC_DELEGATE_ThreeParams(FOnStorageLoadComplete, const FString&, OwnerId, bool, bSuccess, const TArray<FItemInstance>&, Items);
 
 // Interaction events (CGFInteractionTypes.h)
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnInteractableFound, AActor*, InteractableActor);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnInteractableLost, AActor*, InteractableActor);
+// The two carry the interaction point (InteractionPlugin's UInteractableComponent, named here as a plain component:
+// this plugin knows no InteractionPlugin type; a receiver that needs the interactable casts). An actor may carry
+// several points. The lost event carries null when the point was destroyed.
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnInteractableFound, UActorComponent*, InteractionPoint);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnInteractableLost, UActorComponent*, InteractionPoint);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnInteractionStarted, const FInteractionContext&, Context);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnInteractionCompleted, const FInteractionContext&, Context, EInteractionResult, Result);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnInteractionFailed, const FInteractionContext&, Context, EInteractionResult, Result);

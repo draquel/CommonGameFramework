@@ -416,7 +416,7 @@ and the backends' details are in `Plugins/ItemInventoryPlugin/Documentation/ITEM
 | New per-instance state | Subclass `UItemInstanceFragment` (implement `SerializeFragment` / `DeserializeFragment`) | soulbound flag, kill count |
 | Custom interactable | Add a `UInteractableComponent`; bind its `InteractionHandler` and, for per-player text, `OptionsModifier` | NPC dialogue, a lever |
 | Custom detection | Subclass `UInteractionDetectionStrategy` (`DetectInteractables`) | a cone for a stealth game |
-| Custom target choice | Override `UInteractionComponent::ScoreCandidate` (BlueprintNativeEvent) | prefer quest objects |
+| Custom target choice | Override `UInteractionComponent::ScoreCandidate` (BlueprintNativeEvent): it orders the interaction points inside the aim cone (the cone itself and the close reach are `UInteractionComponent::Targeting`'s numbers) | prefer quest objects |
 | Custom equipment visual | Override `OnPostEquip` / `OnPostUnequip` (BlueprintNativeEvent) | modular mesh swaps |
 | Custom storage backend | Implement `ICGFItemStorageInterface` | a cloud save provider |
 | Loot conditions | Context tags on `FLootContext` against an entry's `RequiredContextTags` / `ExcludedContextTags`, levels | biome or source specific drops |
