@@ -4,7 +4,7 @@
 
 ## Purpose
 
-The foundation every game framework plugin depends on: shared types, the eight `ICGF*` interfaces, the native gameplay
+The foundation every game framework plugin depends on: shared types, the eleven `ICGF*` interfaces, the native gameplay
 tags, and static helpers. **This module has no dependency on any other game framework plugin**, and it holds no gameplay
 logic.
 
@@ -26,11 +26,13 @@ CommonGameFramework/
 │   │   │   ├── CGFInventoryInterface.h          ← ICGFInventoryInterface: an actor's inventory component(s)
 │   │   │   ├── CGFEquippableInterface.h         ← ICGFEquippableInterface (implemented by nothing today)
 │   │   │   ├── CGFItemStorageInterface.h        ← ICGFItemStorageInterface: inventories and blobs persistence
-│   │   │   ├── CGFInteractionSourceInterface.h  ← ICGFInteractionSourceInterface (implemented by nothing today)
+│   │   │   ├── CGFInteractionSourceInterface.h  ← ICGFInteractionSourceInterface: an interactor's component, its own refusal
 │   │   │   ├── CGFDamageableInterface.h         ← ICGFDamageableInterface: faction, dead, per-hit veto
 │   │   │   ├── CGFLightBearerInterface.h        ← ICGFLightBearerInterface: carried light level, fuel spend
 │   │   │   ├── CGFRestPointInterface.h          ← ICGFRestPointInterface: rest / sleep / crafting station
-│   │   │   └── CGFWaterSurfaceInterface.h       ← ICGFWaterSurfaceInterface: the world's water over a position
+│   │   │   ├── CGFWaterSurfaceInterface.h       ← ICGFWaterSurfaceInterface: the world's water over a position
+│   │   │   ├── CGFSeatInterface.h               ← ICGFSeatInterface: a seat (where its occupant goes, its role, leaving)
+│   │   │   └── CGFSeatOccupantInterface.h       ← ICGFSeatOccupantInterface: an actor that can sit in one
 │   │   ├── Types/
 │   │   │   ├── CGFItemTypes.h                   ← UItemInstanceFragment, FItemInstance, FInventorySlot,
 │   │   │   │                                       FInventorySlotArray; inventory, equipment, storage delegates
@@ -39,6 +41,7 @@ CommonGameFramework/
 │   │   │   ├── CGFLootTypes.h                   ← FLootContext, FLootResult
 │   │   │   ├── CGFCombatTypes.h                 ← FCGFDamageContext, ECGFDamageResult, FCGFAttributeModifier
 │   │   │   ├── CGFWaterTypes.h                  ← FCGFWaterSurfaceSample
+│   │   │   ├── CGFSeatTypes.h                   ← FCGFSeatRef: which seat an occupant sits in, as it replicates
 │   │   │   └── CGFCommonEnums.h                 ← EInventoryOperationResult, EInteractionResult, EEquipmentResult
 │   │   ├── Tags/CGFGameplayTags.h               ← native tag declarations (namespace CGFGameplayTags)
 │   │   ├── Utilities/
