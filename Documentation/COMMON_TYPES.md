@@ -421,9 +421,49 @@ failed (keep what you have); true with no items means nothing is stored.
 
 ```cpp
 UActorComponent* GetInteractionComponent() const;
+bool IsInteractionRefused() const;           // true = every interaction request of this actor is refused now
 ```
 
-Declared for actors that perform interactions; nothing implements it.
+Implemented by actors that perform interactions (VoxelCharacterPlugin's `AVCCharacterBase`). The interaction request
+check asks `IsInteractionRefused` of the interaction component's owner on the machine that asks and on the server
+(`INTERACTION_SYSTEM.md`, the fifth test); a refusal is `EInteractionResult::NotAllowed`. A seated character refuses.
+The question is put this way round because an interface's generated default answers false: an actor that says
+nothing refuses nothing.
+
+### ICGFSeatInterface, ICGFSeatOccupantInterface and FCGFSeatRef
+
+A seat and whoever sits in it, each knowing the other only through its interface: a vehicle plugin knows occupants
+as `ICGFSeatOccupantInterface`, a character plugin knows seats as `ICGFSeatInterface`. The seat decides who sits and
+when they leave; the occupant does the sitting.
+
+```cpp
+// ICGFSeatInterface: implemented by a seat (VehicleFramework's UVFSeatComponent)
+FName GetSeatName() const;                        // unique on the seat's actor
+FGameplayTag GetSeatRole() const;                 // State.Seated.Driver or State.Seated.Passenger
+USceneComponent* GetSeatAttachParent() const;     // what the occupant's root is attached to
+FTransform GetSeatRelativeTransform() const;      // the root's place relative to it
+UAnimSequenceBase* GetSeatPose() const;           // the pose held in the seat, or null
+AActor* GetSeatViewTarget() const;                // what the occupant's player looks through, or null for its own view
+FVector GetSeatVelocity() const;                  // cm/s: what the occupant travels at
+void AddSeatLook(AActor* Occupant, FVector2D Look);                        // the occupant's look input, on its own machine
+bool CanOccupantLeave(const AActor* Occupant, FText& OutWhyNot) const;     // the same on every machine
+bool RequestOccupantLeave(AActor* Occupant, bool bForced);                 // authority; forced = no rule refuses
+bool GetOccupantStandTransform(const AActor* Occupant, FTransform& OutTransform) const;   // nobody moves
+
+// ICGFSeatOccupantInterface: implemented by an actor that can sit (AVCCharacterBase)
+bool EnterSeat(UObject* Seat);                    // authority; false = cannot sit now, nothing changed
+bool LeaveSeat(const FTransform& StandAt);        // authority; called by the seat, which has freed itself
+UObject* GetOccupiedSeat() const;
+bool IsSeated() const;
+void GetStandingSize(float& OutRadius, float& OutHalfHeight) const;        // the room it needs to stand in
+```
+
+`FCGFSeatRef` (`Types/CGFSeatTypes.h`) is which seat an occupant sits in, as it replicates on the occupant: the actor
+that has the seat (`SeatOwner`, null on a machine it has not reached), the seat's name on it (`SeatName`; `IsSet()` is
+a name that is not None) and the seat's role (`Role`). The role travels with the reference, so what a seat allows is
+known on a machine before the seat's actor has arrived there.
+
+The generated defaults answer false, null and zero: an actor that implements neither sits nowhere and seats nobody.
 
 ### ICGFDamageableInterface
 
@@ -597,6 +637,9 @@ State.Downed                  — Knocked out but recoverable
 State.Invulnerable            — Takes no damage while held
 State.Blocking                — Guarding: hits from the front within the shield's arc lose part of their damage
 State.GuardBroken             — The guard broke; no block until it lifts
+State.Seated                  — Sits in a seat; held with one of the two below while seated
+State.Seated.Driver           — A seat's role: the occupant has the vehicle's wheel
+State.Seated.Passenger        — A seat's role: the occupant rides
 
 Event.Combat.Damaged          — Gameplay event sent to the target ASC after a hit
 Event.Combat.Downed

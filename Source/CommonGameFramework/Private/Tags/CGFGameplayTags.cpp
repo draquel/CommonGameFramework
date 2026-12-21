@@ -88,6 +88,9 @@ namespace CGFGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_Invulnerable, "State.Invulnerable", "Takes no damage while held");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_Blocking,     "State.Blocking",     "Guarding: hits from the front within the shield's arc lose part of their damage");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_GuardBroken,  "State.GuardBroken",  "The guard broke (no stamina left for a blocked hit); no block until it lifts");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_Seated,           "State.Seated",           "Sitting in a seat (ICGFSeatInterface); held with one of the two roles below");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_Seated_Driver,    "State.Seated.Driver",    "Sitting in a driver's seat: the hands are on the wheel");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_Seated_Passenger, "State.Seated.Passenger", "Sitting in a passenger's seat: the hands are free");
 
 	// Event.Combat
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Combat_Damaged, "Event.Combat.Damaged", "Sent to the target ASC after damage is applied");
