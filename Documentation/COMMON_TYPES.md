@@ -176,8 +176,18 @@ struct COMMONGAMEFRAMEWORK_API FInteractionOption
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (EditCondition = "bRequiresHold"))
     float HoldDuration = 0.0f;         // Seconds to hold
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (EditCondition = "bRequiresHold"))
+    bool bRepeatWhileHeld = false;     // The hold starts again each time it completes, while the key stays down
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly)
+    bool bAlternateKey = false;        // On the alternate interact key, not the first
 };
 ```
+
+A point offers a player at most one option per interact key, the first in its list on that key. A repeating hold runs
+its handler once per completed hold and ends on any answer but `Success` (pouring fuel a second at a time; the vehicle
+plan's P4). The keys and the holds are InteractionPlugin's (`INTERACTION_SYSTEM.md`, "Two Keys, and Holds From a Key").
 
 ### FInteractionContext
 
