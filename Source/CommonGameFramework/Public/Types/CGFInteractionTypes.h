@@ -28,6 +28,21 @@ struct COMMONGAMEFRAMEWORK_API FInteractionOption
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (EditCondition = "bRequiresHold"))
 	float HoldDuration = 0.0f;
+
+	/**
+	 * A hold that starts again each time it completes, for as long as the key stays down and the player keeps the point
+	 * it was pressed on as the target (pouring fuel a second at a time). The handler runs once per completed hold; any
+	 * answer but Success ends it.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (EditCondition = "bRequiresHold"))
+	bool bRepeatWhileHeld = false;
+
+	/**
+	 * The option is on the alternate interact key, not the first. A point offers a player at most one option per key:
+	 * the first in its list on that key.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	bool bAlternateKey = false;
 };
 
 // ---------------------------------------------------------------------------
