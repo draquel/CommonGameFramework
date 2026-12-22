@@ -44,7 +44,9 @@ public:
 
 	/**
 	 * Lets the target veto a specific hit (e.g. immune to Damage.Type.Fire).
-	 * Default false = damage allowed. Checked after the dead/invulnerable/faction checks.
+	 * Default false = damage allowed. Checked after the dead and invulnerable checks and before the faction check, and
+	 * possibly twice for one hit (a strike asks it among the checks that refuse the whole strike, then again when its
+	 * damage is applied), so an override must answer from the context alone, with no side effects.
 	 * @param Context The hit being evaluated.
 	 * @return True to reject this hit with ECGFDamageResult::Rejected_ByTarget.
 	 */
