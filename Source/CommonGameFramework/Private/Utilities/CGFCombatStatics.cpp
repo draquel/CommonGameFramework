@@ -78,3 +78,15 @@ bool UCGFCombatStatics::AreHostile(AActor* ActorA, AActor* ActorB)
 {
 	return AreHostileFactions(GetFactionTag(ActorA), GetFactionTag(ActorB));
 }
+
+FCGFStrikeResult UCGFCombatStatics::StrikeActor(AActor* Target, const FCGFStrike& Strike)
+{
+	const TScriptInterface<ICGFDamageableInterface> Damageable = FindDamageable(Target);
+	if (UObject* Object = Damageable.GetObject())
+	{
+		return ICGFDamageableInterface::Execute_ReceiveStrike(Object, Strike);
+	}
+
+	// Nothing on the target is damageable: the default result says so (Rejected_NoTarget, nothing pushed or put down).
+	return FCGFStrikeResult();
+}

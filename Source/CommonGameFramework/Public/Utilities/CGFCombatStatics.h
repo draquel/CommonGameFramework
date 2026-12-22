@@ -53,4 +53,15 @@ public:
 	/** AreHostileFactions over the two actors' damageables. */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "CGF|Combat")
 	static bool AreHostile(AActor* ActorA, AActor* ActorB);
+
+	/**
+	 * Strike an actor: find its damageable as FindDamageable does (the actor, then its components) and hand it the
+	 * strike through ICGFDamageableInterface::ReceiveStrike. The damageable decides; this only finds and forwards.
+	 * @param Target Actor struck. Null-safe.
+	 * @param Strike The hurt, the push and the knock-down.
+	 * @return The damageable's answer; Damage Rejected_NoTarget, nothing pushed or put down, when nothing on the
+	 *         target is damageable.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "CGF|Combat")
+	static FCGFStrikeResult StrikeActor(AActor* Target, const FCGFStrike& Strike);
 };

@@ -33,6 +33,8 @@ enum class ECGFDamageResult : uint8
 	Rejected_NoAbilitySystem,
 	/** The target's ICGFDamageableInterface::IsImmuneToDamage vetoed this context. */
 	Rejected_ByTarget,
+	/** The target is knocked down and takes no strike until it is up (appended last: saved values keep their meaning). */
+	Rejected_Down,
 };
 
 // ---------------------------------------------------------------------------
@@ -90,6 +92,67 @@ struct COMMONGAMEFRAMEWORK_API FCGFDamageContext
 
 	/** True when BaseDamage is positive and finite. */
 	bool HasDamage() const { return FMath::IsFinite(BaseDamage) && BaseDamage > 0.f; }
+};
+
+// ---------------------------------------------------------------------------
+// FCGFStrike — a hit that hurts, pushes and knocks down
+// ---------------------------------------------------------------------------
+
+/**
+ * A strike: a hit whose force throws the one struck (a vehicle at speed). Built by the source and handed to the
+ * target's damageable through UCGFCombatStatics::StrikeActor, which answers with an FCGFStrikeResult.
+ *
+ * Carries no logic: the receiving plugin decides how the hurt goes through its damage pipeline, how the push moves
+ * the target and what lying down means for it. A strike is the server's.
+ */
+USTRUCT(BlueprintType)
+struct COMMONGAMEFRAMEWORK_API FCGFStrike
+{
+	GENERATED_BODY()
+
+	/** The hurt, as for any hit. With no damage in it (FCGFDamageContext::HasDamage false) the strike only pushes. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat")
+	FCGFDamageContext Damage;
+
+	/** The velocity the one struck leaves with, world space, cm/s. Zero: no push. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat")
+	FVector PushVelocity = FVector::ZeroVector;
+
+	/** True when the one struck goes down, where it can. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat")
+	bool bKnockDown = false;
+
+	/** How long, in seconds, the one struck lies before it starts to get up. The receiver clamps it. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat")
+	float DownSeconds = 0.f;
+
+	/**
+	 * Whether the strike pushes at all.
+	 * @return True when PushVelocity is finite and not nearly zero.
+	 */
+	bool HasPush() const { return !PushVelocity.ContainsNaN() && !PushVelocity.IsNearlyZero(); }
+};
+
+/**
+ * What a strike came to on its target: the damage result of the checks and the hurt, and whether the target was
+ * pushed and knocked down.
+ */
+USTRUCT(BlueprintType)
+struct COMMONGAMEFRAMEWORK_API FCGFStrikeResult
+{
+	GENERATED_BODY()
+
+	/** What the checks and the hurt came to. Rejected_NoTarget when nothing on the target is damageable. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat")
+	ECGFDamageResult Damage = ECGFDamageResult::Rejected_NoTarget;
+
+	/** True when the target was pushed. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat")
+	bool bPushed = false;
+
+	/** True when the target was knocked down. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat")
+	bool bKnockedDown = false;
 };
 
 // ---------------------------------------------------------------------------

@@ -88,10 +88,16 @@ namespace CGFGameplayTags
 	COMMONGAMEFRAMEWORK_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Damage_Type_Pure);
 	COMMONGAMEFRAMEWORK_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Damage_Critical);
 	COMMONGAMEFRAMEWORK_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Damage_Blocked);
+	/** Context tag on a vehicle's strike. */
+	COMMONGAMEFRAMEWORK_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Damage_Source_Vehicle);
+	/** Context tag: the hurt does not take the instigator's attack power (the target's defence still counts). */
+	COMMONGAMEFRAMEWORK_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Damage_Trait_NoAttackPower);
 
 	// State — combatant state tags held on the ability system component
 	COMMONGAMEFRAMEWORK_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Dead);
 	COMMONGAMEFRAMEWORK_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Downed);
+	/** Knocked down by a strike: lying, then getting up; takes no strike until it is up. */
+	COMMONGAMEFRAMEWORK_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_KnockedDown);
 	COMMONGAMEFRAMEWORK_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Invulnerable);
 	COMMONGAMEFRAMEWORK_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Blocking);
 	COMMONGAMEFRAMEWORK_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_GuardBroken);
@@ -102,6 +108,8 @@ namespace CGFGameplayTags
 	// Event.Combat — gameplay event tags sent to the ability system component
 	COMMONGAMEFRAMEWORK_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Combat_Damaged);
 	COMMONGAMEFRAMEWORK_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Combat_Downed);
+	/** Sent to the target's ability system component when a strike knocks it down. */
+	COMMONGAMEFRAMEWORK_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Combat_KnockedDown);
 	COMMONGAMEFRAMEWORK_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Combat_Died);
 
 	// Objectives (dungeon goals; feature 4)

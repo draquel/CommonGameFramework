@@ -17,12 +17,17 @@ class UCGFDamageableInterface : public UInterface
  *
  * The usual implementer is a combat component on a pawn (same pattern as
  * IInteractable on UInteractableComponent); use UCGFCombatStatics::FindDamageable
- * to locate it from an actor. Damage application itself is not part of the
- * contract — it lives with the implementer's attribute model. This interface
- * answers the questions every attacker needs before and after a hit.
+ * to locate it from an actor. Applying plain damage is not part of the
+ * contract — it lives with the implementer's attribute model. A strike is:
+ * ReceiveStrike takes a hit that hurts, pushes and knocks down
+ * (UCGFCombatStatics::StrikeActor finds the damageable and forwards it).
+ * Beside that, this interface answers the questions every attacker needs
+ * before and after a hit.
  *
- * All three functions have a generated default (empty faction, not dead, not
- * immune); implementers are expected to override all of them.
+ * The three questions have a generated default (empty faction, not dead, not
+ * immune); implementers are expected to override all of them. ReceiveStrike's
+ * default refuses (Rejected_ByTarget): an implementer that does nothing about
+ * strikes keeps it.
  */
 class COMMONGAMEFRAMEWORK_API ICGFDamageableInterface
 {
@@ -45,4 +50,22 @@ public:
 	 */
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Combat")
 	bool IsImmuneToDamage(const FCGFDamageContext& Context) const;
+
+	/**
+	 * Receives a strike: a hit that hurts, pushes and knocks down. The implementer runs its own hit checks, sends the
+	 * hurt through its damage pipeline, pushes and puts down where it can. Server only: called without authority it
+	 * answers Rejected_NotAuthority and changes nothing.
+	 * @param Strike The hurt, the push and whether (and for how long) the target goes down.
+	 * @return What the strike came to. The default refuses: Rejected_ByTarget, nothing pushed, nothing put down.
+	 */
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Combat")
+	FCGFStrikeResult ReceiveStrike(const FCGFStrike& Strike);
+
+	/** The default answer: the strike is refused (Rejected_ByTarget), nothing is hurt, pushed or put down. */
+	virtual FCGFStrikeResult ReceiveStrike_Implementation(const FCGFStrike& Strike)
+	{
+		FCGFStrikeResult Result;
+		Result.Damage = ECGFDamageResult::Rejected_ByTarget;
+		return Result;
+	}
 };
