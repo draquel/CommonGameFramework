@@ -53,8 +53,9 @@ public:
 
 	/**
 	 * Receives a strike: a hit that hurts, pushes and knocks down. The implementer runs its own hit checks, sends the
-	 * hurt through its damage pipeline, pushes and puts down where it can. Server only: called without authority it
-	 * answers Rejected_NotAuthority and changes nothing.
+	 * hurt through its damage pipeline, pushes and puts down where it can. A strike is the server's: an implementer
+	 * called without authority answers Rejected_NotAuthority and changes nothing (the default below answers
+	 * Rejected_ByTarget whatever the authority).
 	 * @param Strike The hurt, the push and whether (and for how long) the target goes down.
 	 * @return What the strike came to. The default refuses: Rejected_ByTarget, nothing pushed, nothing put down.
 	 */
