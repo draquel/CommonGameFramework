@@ -81,10 +81,13 @@ namespace CGFGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Damage_Type_Pure,     "Damage.Type.Pure",     "Unmitigated damage (ignores defense)");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Damage_Critical,      "Damage.Critical",      "Context tag on a hit that rolled a critical");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Damage_Blocked,       "Damage.Blocked",       "Context tag on a hit a guard took (reduced by the shield)");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Damage_Source_Vehicle,      "Damage.Source.Vehicle",      "Context tag on a vehicle's strike");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Damage_Trait_NoAttackPower, "Damage.Trait.NoAttackPower", "Context tag: the hurt does not take the instigator's attack power; the target's defence still counts");
 
 	// State
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_Dead,         "State.Dead",         "Combatant has died; rejects damage and ability activation");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_Downed,       "State.Downed",       "Knocked out but recoverable; rejects ability activation");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_KnockedDown,  "State.KnockedDown",  "Knocked down by a strike: lying, then getting up; takes no strike until it is up");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_Invulnerable, "State.Invulnerable", "Takes no damage while held");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_Blocking,     "State.Blocking",     "Guarding: hits from the front within the shield's arc lose part of their damage");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_GuardBroken,  "State.GuardBroken",  "The guard broke (no stamina left for a blocked hit); no block until it lifts");
@@ -95,6 +98,7 @@ namespace CGFGameplayTags
 	// Event.Combat
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Combat_Damaged, "Event.Combat.Damaged", "Sent to the target ASC after damage is applied");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Combat_Downed,  "Event.Combat.Downed",  "Sent to the target ASC when it is knocked out");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Combat_KnockedDown, "Event.Combat.KnockedDown", "Sent to the target ASC when a strike knocks it down");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Combat_Died,    "Event.Combat.Died",    "Sent to the target ASC when it dies");
 
 	// Objectives

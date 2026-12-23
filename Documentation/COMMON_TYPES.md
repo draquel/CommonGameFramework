@@ -1,6 +1,7 @@
 # CommonGameFramework — Shared Types Reference
 
-> State as of 2026-11-02 (code review CR5).
+> State as of 2026-11-02 (code review CR5); the strike (`FCGFStrike`, `ReceiveStrike`, `StrikeActor`, four tags) as of
+> 2026-12-22 (the vehicle plan's P5c).
 
 ## Overview
 
@@ -313,6 +314,39 @@ struct COMMONGAMEFRAMEWORK_API FCGFDamageContext
 };
 ```
 
+### FCGFStrike and FCGFStrikeResult
+
+`Types/CGFCombatTypes.h` (the vehicle plan's P5c, 2026-12-22). A strike is a hit that hurts, pushes and knocks down:
+what a car does to a character it meets at speed, and what a later source (an explosion, a charging animal, a trap)
+can do through the same call with no change to the receiver. Handed to `ICGFDamageableInterface::ReceiveStrike`,
+usually through `UCGFCombatStatics::StrikeActor`.
+
+```cpp
+USTRUCT(BlueprintType)
+struct COMMONGAMEFRAMEWORK_API FCGFStrike
+{
+    FCGFDamageContext Damage;                // The hurt, as for any hit; no damage in it: the strike only pushes
+    FVector PushVelocity = FVector::ZeroVector;  // The velocity the one struck leaves with (world, cm/s); zero: no push
+    bool bKnockDown = false;                 // The one struck goes down, where it can
+    float DownSeconds = 0.f;                 // How long it lies before it gets up; the receiver clamps it
+
+    bool HasPush() const;                    // PushVelocity finite and not nearly zero
+};
+
+USTRUCT(BlueprintType)
+struct COMMONGAMEFRAMEWORK_API FCGFStrikeResult
+{
+    ECGFDamageResult Damage = ECGFDamageResult::Rejected_NoTarget;  // What the checks and the hurt came to
+    bool bPushed = false;
+    bool bKnockedDown = false;
+};
+```
+
+A result can say `Rejected_Friendly` with `bPushed` and `bKnockedDown` true: a receiver may refuse a friend the hurt
+and still push it and put it down (VoxelCharacterPlugin's does). The receiver decides what a push that is too large
+or seconds that are not a number become; the character caps a push at 30 m/s and clamps the seconds to 0.1 to 30
+(`CHARACTER_SYSTEM.md`, "Struck, pushed and knocked down").
+
 ### FCGFAttributeModifier
 
 `Types/CGFCombatTypes.h`. One additive attribute change ("+3 Defense"), authored on item fragments (equipment stats,
@@ -357,9 +391,11 @@ HandBlocked (an item in another hand blocks the slot: the off hand beside a pick
 ### ECGFDamageResult
 ```
 Applied, Rejected_NoTarget, Rejected_NotAuthority, Rejected_Dead, Rejected_Invulnerable,
-Rejected_Friendly, Rejected_NoAbilitySystem, Rejected_ByTarget
+Rejected_Friendly, Rejected_NoAbilitySystem, Rejected_ByTarget, Rejected_Down
 ```
 The outcome of a damage request; each rejection has its own value so callers can log or react without re-deriving it.
+`Rejected_Down` (P5c, appended last so saved values keep their meaning) is a strike's: the target is knocked down and
+takes no strike until it is up. Plain damage on a target that is down lands as usual.
 
 ---
 
@@ -478,16 +514,23 @@ The generated defaults answer false, null and zero: an actor that implements nei
 ### ICGFDamageableInterface
 
 Implemented by anything that can be damaged and belongs to a faction, usually a combat component on a pawn
-(VoxelCharacterPlugin's `UVCCombatComponent`). Find it with `UCGFCombatStatics::FindDamageable`. Damage application is
-not part of the contract: it lives with the implementer's attribute model.
+(VoxelCharacterPlugin's `UVCCombatComponent`). Find it with `UCGFCombatStatics::FindDamageable`. Applying plain
+damage is not part of the contract: it lives with the implementer's attribute model. A strike is (P5c).
 
 ```cpp
 FGameplayTag GetFactionTag() const;                          // Faction.*; empty = not a combatant
 bool IsDead() const;
 bool IsImmuneToDamage(const FCGFDamageContext& Context) const;   // Per-hit veto; default false
+FCGFStrikeResult ReceiveStrike(const FCGFStrike& Strike);        // A hit that hurts, pushes and knocks down
 ```
 
-Generated defaults are empty faction, not dead, not immune.
+Generated defaults are empty faction, not dead, not immune. `ReceiveStrike`'s default refuses: `Rejected_ByTarget`,
+nothing hurt, pushed or put down, so an implementer that does nothing about strikes (a dungeon container, a Blueprint
+damageable) keeps it. An implementer runs its own hit checks, sends the hurt through its damage pipeline and pushes and
+puts down where it can; a strike is the server's, and an implementer called without authority answers
+`Rejected_NotAuthority` and changes nothing. `IsImmuneToDamage` is asked after the dead and invulnerable checks and
+before the faction check, and may be asked twice for one strike (among the checks that refuse the whole strike, then
+again when its damage is applied): an override answers from the context alone, with no side effects.
 
 ### ICGFLightBearerInterface
 
@@ -641,9 +684,12 @@ Damage.Type.Poison
 Damage.Type.Pure              — Unmitigated
 Damage.Critical               — Context tag on a hit that rolled a critical
 Damage.Blocked                — Context tag on a hit a guard took (reduced by the shield)
+Damage.Source.Vehicle         — Context tag on a vehicle's strike
+Damage.Trait.NoAttackPower    — Context tag: the hurt does not take the instigator's attack power; the target's defence still counts
 
 State.Dead                    — Rejects damage and ability activation
 State.Downed                  — Knocked out but recoverable
+State.KnockedDown             — Knocked down by a strike: lying, then getting up; takes no strike until it is up
 State.Invulnerable            — Takes no damage while held
 State.Blocking                — Guarding: hits from the front within the shield's arc lose part of their damage
 State.GuardBroken             — The guard broke; no block until it lifts
@@ -653,6 +699,7 @@ State.Seated.Passenger        — A seat's role: the occupant rides
 
 Event.Combat.Damaged          — Gameplay event sent to the target ASC after a hit
 Event.Combat.Downed
+Event.Combat.KnockedDown      — Sent to the target ASC when a strike knocks it down
 Event.Combat.Died
 Event.Objective.Completed     — Sent to the completing player's ASC when an objective is cleared
 
@@ -694,11 +741,13 @@ static bool IsGuidValid(const FGuid& Guid);
 
 ### UCGFCombatStatics
 
-`Utilities/CGFCombatStatics.h`. Pure helpers over the combat contracts; no state, no damage application.
+`Utilities/CGFCombatStatics.h`. Helpers over the combat contracts; no state, no damage application of their own.
 
 ```cpp
 // Actor itself first, then its components (C++ or Blueprint implementers)
 static TScriptInterface<ICGFDamageableInterface> FindDamageable(AActor* Actor);
+// Finds the damageable as FindDamageable does and hands it the strike; none: Rejected_NoTarget
+static FCGFStrikeResult StrikeActor(AActor* Target, const FCGFStrike& Strike);
 static FGameplayTag GetFactionTag(AActor* Actor);
 static bool IsActorDead(AActor* Actor);
 

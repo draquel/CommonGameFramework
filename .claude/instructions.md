@@ -1,6 +1,6 @@
 # CommonGameFramework — Plugin Instructions
 
-> State as of 2026-11-02 (code review CR5).
+> State as of 2026-11-02 (code review CR5); the strike as of 2026-12-22 (the vehicle plan's P5c).
 
 ## Purpose
 
@@ -27,7 +27,7 @@ CommonGameFramework/
 │   │   │   ├── CGFEquippableInterface.h         ← ICGFEquippableInterface (implemented by nothing today)
 │   │   │   ├── CGFItemStorageInterface.h        ← ICGFItemStorageInterface: inventories and blobs persistence
 │   │   │   ├── CGFInteractionSourceInterface.h  ← ICGFInteractionSourceInterface: an interactor's component, its own refusal
-│   │   │   ├── CGFDamageableInterface.h         ← ICGFDamageableInterface: faction, dead, per-hit veto
+│   │   │   ├── CGFDamageableInterface.h         ← ICGFDamageableInterface: faction, dead, per-hit veto, a strike
 │   │   │   ├── CGFLightBearerInterface.h        ← ICGFLightBearerInterface: carried light level, fuel spend
 │   │   │   ├── CGFRestPointInterface.h          ← ICGFRestPointInterface: rest / sleep / crafting station
 │   │   │   ├── CGFWaterSurfaceInterface.h       ← ICGFWaterSurfaceInterface: the world's water over a position
@@ -39,14 +39,15 @@ CommonGameFramework/
 │   │   │   ├── CGFInteractionTypes.h            ← FInteractionOption, FInteractionContext, interaction delegates
 │   │   │   ├── CGFEquipmentTypes.h              ← FEquipmentSlotDefinition
 │   │   │   ├── CGFLootTypes.h                   ← FLootContext, FLootResult
-│   │   │   ├── CGFCombatTypes.h                 ← FCGFDamageContext, ECGFDamageResult, FCGFAttributeModifier
+│   │   │   ├── CGFCombatTypes.h                 ← FCGFDamageContext, ECGFDamageResult, FCGFStrike, FCGFStrikeResult,
+│   │   │   │                                       FCGFAttributeModifier
 │   │   │   ├── CGFWaterTypes.h                  ← FCGFWaterSurfaceSample
 │   │   │   ├── CGFSeatTypes.h                   ← FCGFSeatRef: which seat an occupant sits in, as it replicates
 │   │   │   └── CGFCommonEnums.h                 ← EInventoryOperationResult, EInteractionResult, EEquipmentResult
 │   │   ├── Tags/CGFGameplayTags.h               ← native tag declarations (namespace CGFGameplayTags)
 │   │   ├── Utilities/
 │   │   │   ├── CGFStatics.h                     ← item / tag / GUID helpers
-│   │   │   ├── CGFCombatStatics.h               ← FindDamageable, the hostility rule
+│   │   │   ├── CGFCombatStatics.h               ← FindDamageable, StrikeActor, the hostility rule
 │   │   │   └── CGFGameplayEffectStatics.h       ← apply FCGFAttributeModifier lists (instant / SetByCaller.Stat.*)
 │   │   ├── Subsystems/CGFWaterSubsystem.h       ← UCGFWaterSubsystem: where the game layer registers its water
 │   │   ├── Testing/CGFTestGameInstance.h        ← CGFTesting::FTestGameInstance, FRPCCall (automation tests only)
@@ -59,7 +60,10 @@ CommonGameFramework/
 ## Rules for This Module
 
 1. **No gameplay logic.** Types and contracts only. Damage application, for instance, is not in
-   `ICGFDamageableInterface`: it belongs to the plugin that owns the attribute model (VoxelCharacterPlugin).
+   `ICGFDamageableInterface`: it belongs to the plugin that owns the attribute model (VoxelCharacterPlugin). A strike
+   (`ReceiveStrike`, the vehicle plan's P5c) is a contract here and its answer is the implementer's: the interface's
+   default refuses (`Rejected_ByTarget`) and `UCGFCombatStatics::StrikeActor` only finds the damageable and forwards.
+   A new value of `ECGFDamageResult` is appended last (`Rejected_Down` is), so saved values keep their meaning.
 2. **No dependencies on other game framework plugins.** A type both sides need moves here. Where a contract must name a
    downstream class it uses a base type instead (`ICGFInventoryInterface` returns `UActorComponent*`;
    `FInventorySlotArray` holds its owner as `UActorComponent*` and binds `TFunction` callbacks).
@@ -97,6 +101,8 @@ PublicDependencyModuleNames: Core, CoreUObject, Engine, GameplayTags,
 
 - Log category `LogCGF` (`CommonGameFramework.h`).
 - The module has no tests of its own; its types are exercised by ItemInventoryPlugin's `ItemInventory.Types.*` tests and
-  the other plugins' suites. `CGFTesting::FTestGameInstance` gives those tests a game instance and world;
+  the other plugins' suites; the strike's (`StrikeActor`, the interface's default, the four tags) are
+  VoxelCharacterPlugin's `VoxelCharacter.Strike.NoTarget`, `.DefaultRefuses` and `.TagsExist`, the first module that can
+  make a damageable. `CGFTesting::FTestGameInstance` gives those tests a game instance and world;
   `SpawnRemoteOwner` an actor as a client sees its own pawn (no authority), and `CGFTesting::FRPCCall` delivers an RPC
   by name with its parameters (a standalone world runs it locally), so a test plays both machines of a request.
